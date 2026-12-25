@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amigo Secreto — Sim ou Não</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f4f1ea;
+            color: #1f1e1b;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 2px solid #1f1e1b;
+            padding-bottom: 10px;
+        }
+
+        header h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .contador {
+            font-size: 0.9rem;
+            color: #5a574f;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border: 1.5px solid #1f1e1b;
+            border-radius: 4px;
+            padding: 36px 24px;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 4px 4px 0 #1f1e1b;
+        }
+
+        .card p {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.5rem;
+            line-height: 1.35;
+            color: #1f1e1b;
+        }
+
+        .card.finalizado {
+            background-color: #ebe6da;
+            box-shadow: none;
+            border-style: dashed;
+        }
+
+        .card.finalizado p {
+            font-size: 1.25rem;
+            color: #44423c;
+        }
+
+        .acoes {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: transform 0.08s ease, background-color 0.15s ease;
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(2px);
+        }
+
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-resposta {
+            flex: 1;
+            padding: 16px 20px;
+            border: 1.5px solid #1f1e1b;
+            color: #ffffff;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            box-shadow: 2px 2px 0 #1f1e1b;
+        }
+
+        .btn-sim {
+            background-color: #2f5d3a;
+        }
+
+        .btn-sim:hover:not(:disabled) {
+            background-color: #254a2e;
+        }
+
+        .btn-nao {
+            background-color: #a63a2b;
+        }
+
+        .btn-nao:hover:not(:disabled) {
+            background-color: #8a2f22;
+        }
+
+        .rodape-acoes {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 28px;
+        }
+
+        .aviso {
+            font-size: 0.85rem;
+            color: #2f5d3a;
+            font-weight: 600;
+        }
+
+        .btn-reiniciar {
+            background: none;
+            border: none;
+            color: #5a574f;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: underline;
+            padding: 4px 0;
+        }
+
+        .btn-reiniciar:hover {
+            color: #1f1e1b;
+        }
+
+        .historico {
+            border-top: 1px solid #cfc9bc;
+            padding-top: 18px;
+        }
+
+        .historico h2 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #5a574f;
+            margin-bottom: 12px;
+        }
+
+        .lista-historico {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .lista-historico li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background-color: #faf8f3;
+            border: 1px solid #ded9ce;
+            border-radius: 3px;
+            font-size: 0.92rem;
+            line-height: 1.3;
+        }
+
+        .selo {
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 3px 8px;
+            border-radius: 2px;
+            color: #fff;
+        }
+
+        .selo.sim {
+            background-color: #2f5d3a;
+        }
+
+        .selo.nao {
+            background-color: #a63a2b;
+        }
+
+        @media (max-width: 420px) {
+            .card p {
+                font-size: 1.3rem;
+            }
+            .btn-resposta {
+                padding: 14px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <header>
+            <h1>Amigo Secreto</h1>
+            <span class="contador" id="contador">0 / 19</span>
+        </header>
+
+        <main class="card" id="cardPergunta">
+            <p id="textoPergunta"></p>
+        </main>
+
+        <div class="acoes">
+            <button class="btn-resposta btn-sim" id="btnSim">Sim</button>
+            <button class="btn-resposta btn-nao" id="btnNao">Não</button>
+        </div>
+
+        <div class="rodape-acoes">
+            <span class="aviso" id="aviso"></span>
+            <button class="btn-reiniciar" id="btnReiniciar">Reiniciar sessão</button>
+        </div>
+
+        <section class="historico" id="blocoHistorico" style="display: none;">
+            <h2>Respostas salvas</h2>
+            <ul class="lista-historico" id="listaHistorico"></ul>
+        </section>
+    </div>
+
+    <script>
+        const PERGUNTAS = [
+            "Seu amigo secreto tem mais de 60 anos?",
+            "Seu amigo secreto tem menos de 30 anos?",
+            "Seu amigo secreto é mulher?",
+            "Seu amigo secreto é homem?",
+            "Seu amigo secreto é genro do Jardelino?",
+            "Seu amigo secreto é filha da Terezinha?",
+            "Seu amigo secreto tem dois nomes?",
+            "Seu amigo secreto dirige um carro?",
+            "Seu amigo secreto costuma cantar?",
+            "Seu amigo secreto tem cabelo longo?",
+            "Seu amigo secreto usa óculos?",
+            "Seu amigo secreto é mais alto que você?",
+            "Seu amigo secreto usa muito o celular?",
+            "Seu amigo secreto é casado?",
+            "Seu amigo secreto costuma cozinhar?",
+            "Seu amigo secreto trabalha na área do Direito?",
+            "Seu amigo secreto mora nesse terreno?",
+            "Seu amigo secreto está usando uma roupa vermelha?",
+            "Seu amigo secreto está usando uma roupa preta?"
+        ];
+
+        const KEY_HISTORICO = "amigo_secreto_historico";
+        const KEY_ATUAL = "amigo_secreto_atual";
+
+        const elContador = document.getElementById("contador");
+        const elCard = document.getElementById("cardPergunta");
+        const elTexto = document.getElementById("textoPergunta");
+        const elBtnSim = document.getElementById("btnSim");
+        const elBtnNao = document.getElementById("btnNao");
+        const elBtnReiniciar = document.getElementById("btnReiniciar");
+        const elAviso = document.getElementById("aviso");
+        const elBlocoHistorico = document.getElementById("blocoHistorico");
+        const elListaHistorico = document.getElementById("listaHistorico");
+
+        function obterHistorico() {
+            const raw = sessionStorage.getItem(KEY_HISTORICO);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function salvarHistorico(lista) {
+            sessionStorage.setItem(KEY_HISTORICO, JSON.stringify(lista));
+        }
+
+        function sortearProxima() {
+            const respondidas = obterHistorico().map(item => item.pergunta);
+            const disponiveis = PERGUNTAS.filter(p => !respondidas.includes(p));
+
+            if (disponiveis.length === 0) {
+                sessionStorage.removeItem(KEY_ATUAL);
+                return null;
+            }
+
+            const indice = Math.floor(Math.random() * disponiveis.length);
+            const escolhida = disponiveis[indice];
+            sessionStorage.setItem(KEY_ATUAL, escolhida);
+            return escolhida;
+        }
+
+        function obterPerguntaAtual() {
+            const salva = sessionStorage.getItem(KEY_ATUAL);
+            const respondidas = obterHistorico().map(item => item.pergunta);
+
+            if (salva && !respondidas.includes(salva)) {
+                return salva;
+            }
+            return sortearProxima();
+        }
+
+        function mostrarAviso(msg) {
+            elAviso.textContent = msg;
+            setTimeout(() => {
+                if (elAviso.textContent === msg) elAviso.textContent = "";
+            }, 2200);
+        }
+
+        function renderizar() {
+            const historico = obterHistorico();
+            const atual = obterPerguntaAtual();
+
+            elContador.textContent = `${historico.length} / ${PERGUNTAS.length}`;
+
+            if (!atual) {
+                elCard.classList.add("finalizado");
+                elTexto.textContent = "Todas as perguntas foram respondidas. Hora de adivinhar!";
+                elBtnSim.disabled = true;
+                elBtnNao.disabled = true;
+            } else {
+                elCard.classList.remove("finalizado");
+                elTexto.textContent = atual;
+                elBtnSim.disabled = false;
+                elBtnNao.disabled = false;
+            }
+
+            if (historico.length === 0) {
+                elBlocoHistorico.style.display = "none";
+                elListaHistorico.innerHTML = "";
+            } else {
+                elBlocoHistorico.style.display = "block";
+                elListaHistorico.innerHTML = historico
+                    .slice()
+                    .reverse()
+                    .map(item => {
+                        const classeSelo = item.resposta === "Sim" ? "sim" : "nao";
+                        return `
+                            <li>
+                                <span>${item.pergunta}</span>
+                                <span class="selo ${classeSelo}">${item.resposta}</span>
+                            </li>
+                        `;
+                    })
+                    .join("");
+            }
+        }
+
+        function responder(valor) {
+            const atual = obterPerguntaAtual();
+            if (!atual) return;
+
+            const historico = obterHistorico();
+            historico.push({ pergunta: atual, resposta: valor });
+            salvarHistorico(historico);
+
+            sortearProxima();
+            renderizar();
+        }
+
+        elBtnSim.addEventListener("click", () => responder("Sim"));
+        elBtnNao.addEventListener("click", () => responder("Não"));
+
+        elBtnReiniciar.addEventListener("click", () => {
+            sessionStorage.removeItem(KEY_HISTORICO);
+            sessionStorage.removeItem(KEY_ATUAL);
+            renderizar();
+            mostrarAviso("Sessão reiniciada.");
+        });
+
+        renderizar();
+    </script>
+</body>
+</html>
